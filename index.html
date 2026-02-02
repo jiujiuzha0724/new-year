@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>過年回憶偵探社｜作文引導網頁遊戲</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --card2:#0f172a;
+      --text:#e6eefc;
+      --muted:#a8b3cc;
+      --accent:#ffd166;
+      --accent2:#5dd6ff;
+      --good:#34d399;
+      --bad:#fb7185;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Noto Sans TC", "Microsoft JhengHei", Arial;
+      background: radial-gradient(900px 500px at 20% 10%, rgba(93,214,255,.12), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(255,209,102,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding:24px 18px 8px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    .title{
+      display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;
+      padding:6px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      color:var(--muted);
+      font-size:13px;
+      background:rgba(255,255,255,.04);
+    }
+    h1{
+      font-size:26px;
+      margin:0;
+      letter-spacing:.5px;
+    }
+    p.sub{
+      margin:10px 0 0;
+      color:var(--muted);
+      line-height:1.6;
+      max-width:70ch;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 18px 40px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background:rgba(0,0,0,.12);
+    }
+    .card .bd{ padding:14px 16px 16px; }
+    .step{
+      display:none;
+      animation: fade .25s ease;
+    }
+    .step.active{ display:block; }
+    @keyframes fade{from{opacity:.4; transform:translateY(4px)} to{opacity:1; transform:translateY(0)}}
+    .progress{
+      height:10px;
+      background:rgba(255,255,255,.06);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius:999px;
+      transition:width .25s ease;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    button{
+      border:0;
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:700;
+      cursor:pointer;
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+      transition: transform .05s ease, background .2s ease;
+    }
+    button:hover{ background:rgba(255,255,255,.12); }
+    button:active{ transform: translateY(1px); }
+    .primary{
+      background:linear-gradient(90deg, rgba(93,214,255,.9), rgba(255,209,102,.95));
+      color:#08101f;
+      border:0;
+    }
+    .danger{
+      background:rgba(251,113,133,.15);
+      border:1px solid rgba(251,113,133,.35);
+      color:#ffe5ea;
+    }
+    .ghost{
+      background:transparent;
+      border:1px dashed rgba(255,255,255,.18);
+      color:var(--muted);
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+    .field label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin:6px 0 6px;
+    }
+    input, textarea, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.20);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{ min-height:86px; resize:vertical; }
+    .hint{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:8px;
+      line-height:1.6;
+    }
+    .pill{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.16);
+      color:var(--muted);
+      font-size:12px;
+      gap:6px;
+      align-items:center;
+    }
+    .side{
+      position:sticky;
+      top:12px;
+      height:fit-content;
+    }
+    .score{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .score .pill strong{ color:var(--text); }
+    .list{
+      margin:10px 0 0;
+      padding:0;
+      list-style:none;
+      display:grid;
+      gap:8px;
+    }
+    .list li{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.18);
+      border-radius:14px;
+      padding:10px 12px;
+      line-height:1.55;
+      color:var(--text);
+    }
+    .mini{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+    .toast{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      max-width:420px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.55);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      display:none;
+      z-index:99;
+    }
+    .toast.show{ display:block; animation: fade .2s ease; }
+    .toast .t{ font-weight:800; margin-bottom:4px; }
+    .toast .m{ color:var(--muted); font-size:13px; line-height:1.5; }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <span class="badge">網頁遊戲｜作文引導</span>
+    <h1>過年回憶偵探社：把回憶變成高分作文 ✨</h1>
+  </div>
+  <p class="sub">
+    玩法：依照任務蒐集「事件、五感、對話、心理活動、結尾希望」五種線索。蒐集越完整，最後生成的作文越精彩！
+  </p>
+</header>
+
+<main>
+  <!-- 主遊戲區 -->
+  <section class="card">
+    <div class="hd">
+      <div>
+        <strong id="stepTitle">Step 1｜選案件（事件）</strong>
+        <div class="mini" id="stepDesc">先選出最值得詳寫的一件事。</div>
+      </div>
+      <div style="min-width:180px">
+        <div class="progress" aria-label="progress"><div class="bar" id="bar"></div></div>
+        <div class="mini"><span id="stepNum">1</span>/5</div>
+      </div>
+    </div>
+
+    <div class="bd">
+      <!-- Step 1 -->
+      <div class="step active" data-step="1">
+        <div class="grid2">
+          <div class="field">
+            <label>我想寫的過年事件（選一件最精彩的）</label>
+            <select id="eventPick">
+              <option value="">— 請選擇 —</option>
+              <option>吃年夜飯</option>
+              <option>拜年拿紅包</option>
+              <option>回外婆/阿嬤家</option>
+              <option>逛年貨大街/夜市</option>
+              <option>放鞭炮/煙火</option>
+              <option>看舞龍舞獅/燈會</option>
+              <option>和家人玩桌遊/打牌</option>
+              <option>其他（自己填）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>如果選「其他」，請寫事件名稱</label>
+            <input id="eventOther" placeholder="例：第一次包水餃、第一次自己寫春聯…" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>時間（何時）</label>
+            <input id="time" placeholder="例：除夕晚上 / 初二下午 / 元宵夜…" />
+          </div>
+          <div class="field">
+            <label>地點（在哪裡）</label>
+            <input id="place" placeholder="例：家裡客廳 / 外婆家 / 夜市…" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>人物（有誰）</label>
+          <input id="people" placeholder="例：爸爸、媽媽、表哥、阿公、弟弟…" />
+        </div>
+
+        <div class="hint">
+          ⭐ 小提醒：選「有變化」的事件最容易高分。比如：出糗、驚喜、緊張、笑到不行、差點發生危險但平安。
+        </div>
+
+        <div class="btns">
+          <button class="primary" onclick="next()">下一步：蒐集五感線索 →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" data-step="2">
+        <div class="hint">任務：至少填 3 個五感線索，越具體越好（不要只寫「很好吃/很吵」）。</div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>👀 視覺（看到什麼畫面？顏色？光？）</label>
+            <textarea id="sight" placeholder="例：紅通通的燈籠排成一條街，煙火在天空炸開像金色花朵…"></textarea>
+          </div>
+          <div class="field">
+            <label>👂 聽覺（聽到什麼聲音？像什麼？）</label>
+            <textarea id="sound" placeholder="例：鞭炮劈哩啪啦像機關槍，大家的笑聲像爆米花一樣…"></textarea>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>👃 嗅覺（聞到什麼味道？）</label>
+            <textarea id="smell" placeholder="例：火鍋的香味、煙火的焦味、年糕的甜味…"></textarea>
+          </div>
+          <div class="field">
+            <label>👅 味覺（吃到什麼？口感？）</label>
+            <textarea id="taste" placeholder="例：湯圓甜甜黏黏的，一咬開芝麻餡流出來…"></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>✋ 觸覺（冷？燙？黏？刺？）</label>
+          <textarea id="touch" placeholder="例：仙女棒燙燙的，冷風像小刀刮臉…"></textarea>
+        </div>
+
+        <div class="btns">
+          <button onclick="prev()">← 上一步</button>
+          <button class="primary" onclick="next()">下一步：加入對話 →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step" data-step="3">
+        <div class="hint">
+          任務：寫出至少 1 段對話。加上「誰說＋語氣＋動作」會更像故事。
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>角色A是誰？</label>
+            <input id="speakerA" placeholder="例：媽媽/表哥/阿公…" />
+          </div>
+          <div class="field">
+            <label>角色A說了什麼？（可加語氣詞）</label>
+            <input id="lineA" placeholder="例：『欸欸！小心一點啦！』" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>角色B是誰？（可以是我）</label>
+            <input id="speakerB" placeholder="例：我/弟弟/爸爸…" />
+          </div>
+          <div class="field">
+            <label>角色B回了什麼？</label>
+            <input id="lineB" placeholder="例：『我才不怕！』其實我心裡超緊張…" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>對話後發生什麼小插曲？（讓故事有轉折）</label>
+          <textarea id="twist" placeholder="例：結果我點太快，煙火突然噴得超高，大家嚇到尖叫…"></textarea>
+        </div>
+
+        <div class="btns">
+          <button onclick="prev()">← 上一步</button>
+          <button class="primary" onclick="next()">下一步：心理活動＋結尾 →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step" data-step="4">
+        <div class="hint">
+          任務：把「你心裡怎麼想」寫出來，這是高分關鍵！再加上結尾呼應。
+        </div>
+
+        <div class="field">
+          <label>心理活動（我原本以為…沒想到… / 我心裡想…）</label>
+          <textarea id="thought" placeholder="例：我原本以為放鞭炮很酷，沒想到聲音大得我耳朵都在震…"></textarea>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>我學到/體會到什麼？</label>
+            <textarea id="learn" placeholder="例：原來過年最重要的不是紅包，而是家人聚在一起的熱鬧…"></textarea>
+          </div>
+          <div class="field">
+            <label>明年希望（或下一次想怎麼做）</label>
+            <textarea id="hope" placeholder="例：希望明年我能更勇敢，也想親手包一次湯圓…"></textarea>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button onclick="prev()">← 上一步</button>
+          <button class="primary" onclick="next()">完成！生成作文草稿 ✍️</button>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step" data-step="5">
+        <div class="hint">
+          你已完成蒐證！下面是你的作文草稿。你可以再「加長中段」或「替換更精準的詞」讓文章更高分。
+        </div>
+
+        <div class="field">
+          <label>✨ 你的作文草稿（可直接複製）</label>
+          <textarea id="essay" style="min-height:240px"></textarea>
+        </div>
+
+        <div class="btns">
+          <button onclick="prev()">← 回去修改線索</button>
+          <button class="primary" onclick="copyEssay()">一鍵複製作文</button>
+          <button class="ghost" onclick="resetAll()">重新開始</button>
+        </div>
+
+        <div class="hint">
+          進階挑戰：把中段再加 2 句「動作描寫」，例如：我縮著脖子、手心冒汗、忍不住後退一步…
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 側邊：分數/線索 -->
+  <aside class="card side">
+    <div class="hd">
+      <strong>偵探資料夾</strong>
+      <span class="badge">即時評分</span>
+    </div>
+    <div class="bd">
+      <div class="score">
+        <span class="pill">線索完成度：<strong id="score">0</strong>/10</span>
+        <span class="pill">評語：<strong id="grade">待蒐證</strong></span>
+      </div>
+
+      <ul class="list" id="checklist">
+        <li>① 事件清楚（人事時地物）<div class="mini" id="c1">未完成</div></li>
+        <li>② 五感至少3項<div class="mini" id="c2">未完成</div></li>
+        <li>③ 對話至少1段<div class="mini" id="c3">未完成</div></li>
+        <li>④ 心理活動<div class="mini" id="c4">未完成</div></li>
+        <li>⑤ 結尾呼應＋希望<div class="mini" id="c5">未完成</div></li>
+      </ul>
+
+      <div class="hint">
+        <div class="pill">快捷鍵：<span class="kbd">Enter</span> 下一步</div>
+        <div class="mini">（在輸入框以外按 Enter）</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="t" id="toastT">提示</div>
+  <div class="m" id="toastM">訊息</div>
+</div>
+
+<script>
+  let step = 1;
+
+  const el = (id)=>document.getElementById(id);
+
+  const titles = {
+    1: ["Step 1｜選案件（事件）", "先選出最值得詳寫的一件事。"],
+    2: ["Step 2｜五感線索", "用五感寫出畫面，作文才會生動。"],
+    3: ["Step 3｜對話線索", "加對話＋插曲，故事就會有戲。"],
+    4: ["Step 4｜心理活動＋結尾", "把你怎麼想寫出來，這是高分關鍵。"],
+    5: ["Step 5｜生成作文草稿", "把線索拼成一篇作文，完成！"]
+  };
+
+  function showToast(t,m){
+    el("toastT").textContent = t;
+    el("toastM").textContent = m;
+    el("toast").classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=>el("toast").classList.remove("show"), 2400);
+  }
+
+  function getEvent(){
+    const pick = el("eventPick").value;
+    const other = el("eventOther").value.trim();
+    if(pick === "其他（自己填）") return other;
+    return pick;
+  }
+
+  function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+  function progress(){
+    el("stepNum").textContent = step;
+    el("bar").style.width = ((step-1)/4*100) + "%";
+    el("stepTitle").textContent = titles[step][0];
+    el("stepDesc").textContent = titles[step][1];
+
+    document.querySelectorAll(".step").forEach(s=>{
+      s.classList.toggle("active", Number(s.dataset.step)===step);
+    });
+
+    updateScore();
+    if(step===5){
+      el("bar").style.width = "100%";
+      generateEssay();
+    }
+  }
+
+  function filled(v){ return (v||"").trim().length>0; }
+
+  function updateScore(){
+    // checklist
+    const eventOk = filled(getEvent()) && filled(el("time").value) && filled(el("place").value) && filled(el("people").value);
+    const senses = ["sight","sound","smell","taste","touch"].map(id=>filled(el(id).value)).filter(Boolean).length;
+    const senseOk = senses >= 3;
+    const dialogOk = filled(el("speakerA").value) && filled(el("lineA").value) && (filled(el("speakerB").value) || filled(el("lineB").value));
+    const thoughtOk = filled(el("thought").value);
+    const endOk = filled(el("learn").value) && filled(el("hope").value);
+
+    el("c1").textContent = eventOk ? "完成 ✔" : "未完成";
+    el("c2").textContent = senseOk ? `完成 ✔（${senses}/5）` : `未完成（目前 ${senses}/5）`;
+    el("c3").textContent = dialogOk ? "完成 ✔" : "未完成";
+    el("c4").textContent = thoughtOk ? "完成 ✔" : "未完成";
+    el("c5").textContent = endOk ? "完成 ✔" : "未完成";
+
+    // score (10 points)
+    let score = 0;
+    score += eventOk ? 2 : 0;
+    score += clamp(senses,0,5); // up to 5
+    score += dialogOk ? 1 : 0;
+    score += thoughtOk ? 1 : 0;
+    score += endOk ? 1 : 0;
+
+    el("score").textContent = score;
+
+    let grade = "待蒐證";
+    if(score>=9) grade = "神級作文材料";
+    else if(score>=7) grade = "很強！可寫高分";
+    else if(score>=5) grade = "不錯，再補細節";
+    else if(score>=3) grade = "有雛形，還要蒐證";
+    el("grade").textContent = grade;
+  }
+
+  function validateStep(){
+    if(step===1){
+      if(!filled(getEvent())) return [false, "請先選事件", "你要先決定要詳寫哪一件事喔！"];
+      if(!filled(el("time").value) || !filled(el("place").value) || !filled(el("people").value))
+        return [false, "案件資料不足", "至少要填：時間、地點、人物。"];
+    }
+    if(step===2){
+      const senses = ["sight","sound","smell","taste","touch"].map(id=>filled(el(id).value)).filter(Boolean).length;
+      if(senses<3) return [false, "五感線索不足", "至少填 3 種五感，作文才會生動！"];
+    }
+    if(step===3){
+      if(!filled(el("speakerA").value) || !filled(el("lineA").value))
+        return [false, "對話不完整", "至少要有角色A＋一句話。"];
+    }
+    if(step===4){
+      if(!filled(el("thought").value))
+        return [false, "心理活動缺少", "高分關鍵：請寫出你當時怎麼想！"];
+      if(!filled(el("learn").value) || !filled(el("hope").value))
+        return [false, "結尾缺少", "請填：體會/學到 + 明年希望。"];
+    }
+    return [true,"",""];
+  }
+
+  function next(){
+    const [ok,t,m] = validateStep();
+    if(!ok){ showToast(t,m); return; }
+    step = Math.min(5, step+1);
+    progress();
+  }
+  function prev(){
+    step = Math.max(1, step-1);
+    progress();
+  }
+
+  function sentenceJoin(arr){
+    return arr.map(s=>s.trim()).filter(Boolean).join(" ");
+  }
+
+  function pickOneSense(){
+    const pairs = [
+      ["視覺", el("sight").value],
+      ["聽覺", el("sound").value],
+      ["嗅覺", el("smell").value],
+      ["味覺", el("taste").value],
+      ["觸覺", el("touch").value],
+    ].filter(x=>filled(x[1]));
+    if(pairs.length===0) return "";
+    // pick the longest for richness
+    pairs.sort((a,b)=>b[1].length-a[1].length);
+    return pairs[0][1].trim();
+  }
+
+  function generateEssay(){
+    const event = getEvent();
+    const time = el("time").value.trim();
+    const place = el("place").value.trim();
+    const people = el("people").value.trim();
+
+    const sight = el("sight").value.trim();
+    const sound = el("sound").value.trim();
+    const smell = el("smell").value.trim();
+    const taste = el("taste").value.trim();
+    const touch = el("touch").value.trim();
+
+    const A = el("speakerA").value.trim();
+    const lineA = el("lineA").value.trim();
+    const B = el("speakerB").value.trim();
+    const lineB = el("lineB").value.trim();
+    const twist = el("twist").value.trim();
+
+    const thought = el("thought").value.trim();
+    const learn = el("learn").value.trim();
+    const hope = el("hope").value.trim();
+
+    // Opening 2-3 sentences
+    const opening = sentenceJoin([
+      `期待已久的農曆新年終於到來。`,
+      `在${time}，我和${people}在${place}一起${event}，整個氣氛又熱鬧又溫暖。`,
+      `過年期間做了很多事，但最令我難忘的，還是這一刻。`
+    ]);
+
+    // Middle (detail)
+    const senses = sentenceJoin([
+      sight ? `我看見${sight.replace(/^我看見/,'')}` : "",
+      sound ? `耳邊傳來${sound.replace(/^耳邊傳來/,'')}` : "",
+      smell ? `空氣裡飄著${smell.replace(/^空氣裡飄著/,'')}` : "",
+      taste ? `我嘗到${taste.replace(/^我嘗到/,'')}` : "",
+      touch ? `而且${touch}` : "",
+    ]);
+
+    const dialog = sentenceJoin([
+      (A && lineA) ? `${A}說：「${lineA.replace(/「|」|"/g,'')}」` : "",
+      (B && lineB) ? `${B}回答：「${lineB.replace(/「|」|"/g,'')}」` : "",
+    ]);
+
+    const middle = sentenceJoin([
+      `那時候，周圍的一切都像被放大了一樣。`,
+      senses ? senses + "。" : "",
+      dialog ? dialog + "。" : "",
+      twist ? `接著，${twist}` : "",
+      thought ? `我心裡想：${thought}` : ""
+    ]);
+
+    // Ending (echo)
+    const ending = sentenceJoin([
+      `回想起這次${event}，我覺得${learn}`,
+      `如果明年過年還有機會，我希望${hope}`,
+      `今年的新年不只熱鬧，也讓我把這份幸福牢牢記在心裡。`
+    ]);
+
+    const essay = `${opening}\n\n${middle}\n\n${ending}`;
+    el("essay").value = essay;
+  }
+
+  async function copyEssay(){
+    try{
+      await navigator.clipboard.writeText(el("essay").value);
+      showToast("已複製", "作文草稿已複製到剪貼簿！");
+    }catch(e){
+      showToast("複製失敗", "你的瀏覽器不支援自動複製，請手動全選複製。");
+    }
+  }
+
+  function resetAll(){
+    if(!confirm("確定要重新開始嗎？")) return;
+    document.querySelectorAll("input,textarea").forEach(x=>x.value="");
+    el("eventPick").value="";
+    step=1;
+    progress();
+    showToast("重新開始", "偵探社任務重置完成！");
+  }
+
+  // Enter = next (avoid in inputs)
+  window.addEventListener("keydown", (e)=>{
+    if(e.key==="Enter"){
+      const tag = (document.activeElement?.tagName||"").toLowerCase();
+      if(tag==="textarea" || tag==="input" || tag==="select") return;
+      e.preventDefault();
+      next();
+    }
+  });
+
+  // update score while typing
+  document.addEventListener("input", ()=>{
+    updateScore();
+    if(step===5) generateEssay();
+  });
+
+  progress();
+</script>
+</body>
+</html>
